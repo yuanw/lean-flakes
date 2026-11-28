@@ -76,6 +76,8 @@ running when you add a dependency.
 | `packageName` | required | Lake package name, the `package X` in the lakefile |
 | `version` | `"0.1.0"` | derivation version |
 | `mathlib` | `false` | depend on Mathlib and its transitive deps, from the store |
+| `repl` | `false` | build `leanprover-community/repl` and add it to `devShells.default` and `packages.repl` |
+| `replSrc` | pinned `repl` | source for `leanprover-community/repl` (override if using a different Lean version) |
 | `leanDeps` | `[]` | more dependencies from `pkgs.leanPackages` (aesop, batteries, Cli, ...) |
 | `buildArgs` | `{}` | extra arguments for `buildLakePackage`: `isExecutable`, `buildTargets`, `lakeHash`, ... |
 | `devShellPackages` | `[]` | extra tools in `devShells.default` |
@@ -83,10 +85,12 @@ running when you add a dependency.
 ## What you get
 
 - `packages.default`: `buildLakePackage` over `src`.
+- `packages.repl` (when `repl = true`): `leanprover-community/repl` built with the same Lean toolchain.
 - `devShells.default`: `lean`, plus a `lake` that always passes
-  `--packages=<store paths>`, so `lake build` and `lake serve` (the LSP) need
-  no flags, `LEAN_PATH` so a bare `lean file.lean` works, and
-  `MATHLIB_NO_CACHE_ON_UPDATE=1` so Mathlib's update hook stays quiet.
+  `--packages=<store paths>`, so `lake build`, `lake serve` (the LSP), and
+  `lake env repl` (when `repl = true`) need no flags, `LEAN_PATH` so a bare
+  `lean file.lean` works, and `MATHLIB_NO_CACHE_ON_UPDATE=1` so Mathlib's
+  update hook stays quiet.
 
 Adding a dependency that nixpkgs packages: put `pkgs.leanPackages.<name>` in
 `leanDeps` and add a `require` line to the lakefile. One it does not package:

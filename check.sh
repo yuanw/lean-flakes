@@ -28,18 +28,20 @@ for f in flake.nix lakefile.lean lake-manifest.json lean-toolchain Example.lean 
     test -f "$f" || { echo "missing $f after nix flake init" >&2; exit 1; }
 done
 
-echo "== project with Mathlib: nix build, lake build, lean =="
+echo "== project with Mathlib: nix build, lake build, lean, repl =="
 cd "$(new_project mathlib)"
-nix build --no-link .#default
+nix build --no-link .#default .#repl
 nix develop -c lake build
 nix develop -c lean Example/Mathlib.lean
 # `lake env lean` uses the search path lake computes itself, i.e. what
 # `lake serve` (the LSP) hands to lean.
 nix develop -c lake env lean Example/Mathlib.lean
+printf '{"cmd": "import Example\\nimport Mathlib\\n#check cirno"}\n' \
+    | nix develop -c lake env repl | grep -q 'cirno : String'
 
-echo "== core-only project (mathlib = false, no manifest, no require) =="
+echo "== core-only project (mathlib = false, repl = false, no manifest, no require) =="
 cd "$(new_project core)"
-perl -pi -e 's/mathlib = true/mathlib = false/' flake.nix
+perl -pi -e 's/(mathlib|repl) = true/$1 = false/' flake.nix
 perl -ni -e 'print unless /^require |^-- Tag must match/' lakefile.lean
 rm Example/Mathlib.lean lake-manifest.json
 nix build --no-link .#default

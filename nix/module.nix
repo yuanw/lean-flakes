@@ -3,6 +3,7 @@
 # Everything non-trivial here mirrors `pkgs.leanPackages.buildLakePackage`, so
 # the dev shell and `nix build` resolve dependencies the same way: from the
 # store, never from the network.
+{ defaultReplSrc }:
 { flake-parts-lib, lib, ... }:
 {
   options.perSystem = flake-parts-lib.mkPerSystemOption ({ config, pkgs, ... }:
@@ -35,6 +36,25 @@
         # Ours wins over anything in buildArgs; `leanDeps` is the knob.
         leanDeps = lib.optional cfg.mathlib lp.mathlib ++ cfg.leanDeps;
       });
+
+      replToolchainFile = "${cfg.replSrc}/lean-toolchain";
+      replPkg =
+        assert lib.assertMsg (
+          !builtins.pathExists replToolchainFile ||
+          lib.trim (builtins.readFile replToolchainFile) == "leanprover/lean4:v${lp.lean4.version}"
+        ) ''
+          lean-flakes: ${replToolchainFile} must contain exactly
+            leanprover/lean4:v${lp.lean4.version}
+          to match the Lean this flake builds with (${lp.lean4.name}).
+        '';
+        lp.buildLakePackage {
+          pname = "lean4-repl";
+          version = lp.lean4.version;
+          src = cfg.replSrc;
+          lean4 = toolchain;
+          leanPackageName = "REPL";
+          isLibrary = false;
+        };
 
       # Transitive Lean deps of `leanDeps` (Mathlib pulls in batteries, aesop,
       # Qq, proofwidgets, ...): the same closure buildLakePackage built with.
@@ -84,6 +104,16 @@
           default = false;
           description = "Depend on Mathlib, taken prebuilt from the store.";
         };
+        repl = lib.mkOption {
+          type = lib.types.bool;
+          default = false;
+          description = "Build leanprover-community/repl and include it in devShells.default and packages.repl.";
+        };
+        replSrc = lib.mkOption {
+          type = lib.types.either lib.types.path lib.types.package;
+          default = defaultReplSrc;
+          description = "Source for leanprover-community/repl (defaults to the version pinned by lean-flakes).";
+        };
         leanDeps = lib.mkOption {
           type = lib.types.listOf lib.types.package;
           default = [ ];
@@ -104,10 +134,16 @@
       };
 
       config = {
-        packages.default = pkg;
+        packages = {
+          default = pkg;
+        } // lib.optionalAttrs cfg.repl {
+          repl = replPkg;
+        };
 
         devShells.default = pkgs.mkShell {
-          packages = [ lake toolchain ] ++ cfg.devShellPackages;
+          packages = [ lake toolchain ]
+            ++ lib.optional cfg.repl replPkg
+            ++ cfg.devShellPackages;
 
           # The LSP and a bare `lean file.lean` resolve deps straight from the
           # store; `lake` gets them via $LAKE_OVERRIDES.

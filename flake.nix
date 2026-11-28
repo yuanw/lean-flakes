@@ -8,11 +8,20 @@
     # Temporary pin to NixOS/nixpkgs#587419 until Lean 4.36.0 is merged.
     nixpkgs.url = "github:alejo7797/nixpkgs/cf03d84939b4c5a963a71212ba2d09b3f10e3f0c";
     flake-parts.url = "github:hercules-ci/flake-parts";
+    repl = {
+      url = "github:leanprover-community/repl/v4.36.0";
+      flake = false;
+    };
   };
 
   outputs = inputs @ { flake-parts, ... }:
+    let
+      flakeModule = flake-parts.lib.importApply ./nix/module.nix {
+        defaultReplSrc = inputs.repl.outPath;
+      };
+    in
     flake-parts.lib.mkFlake { inherit inputs; } {
-      imports = [ ./nix/module.nix ];
+      imports = [ flakeModule ];
 
       systems = [ "aarch64-darwin" "aarch64-linux" "x86_64-darwin" "x86_64-linux" ];
 
@@ -23,11 +32,12 @@
           src = ./example;
           packageName = "Example";
           mathlib = true;
+          repl = true;
         };
       };
 
       flake = {
-        flakeModule = ./nix/module.nix;
+        inherit flakeModule;
         templates.default = {
           description = "Lean 4 Lake project (flake-parts) with Mathlib from the store";
           path = ./example;

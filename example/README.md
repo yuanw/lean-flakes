@@ -8,6 +8,7 @@ download and Lake never needs the network.
 direnv allow            # or: nix develop
 lake build              # incremental build; deps come from the store
 lean Example.lean       # check one file -- this is what the LSP does
+lake env repl           # JSON REPL (leanprover-community/repl)
 nix build               # reproducible build of the package
 ```
 

@@ -22,6 +22,7 @@
           packageName = "Example";
           # Set to false for core Lean, and drop the `import Mathlib` file.
           mathlib = true;
+          repl = true;
         };
       };
     };

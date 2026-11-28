@@ -49,10 +49,28 @@
         "type": "github"
       }
     },
+    "repl": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794857334,
+        "narHash": "sha256-i9oukp81M7KrTOm7auSPD+GkC2j7HgJXe3AaUq6yKcI=",
+        "owner": "leanprover-community",
+        "repo": "repl",
+        "rev": "1b9fdf8ab81e52ba8651207c07e405129de2ffbe",
+        "type": "github"
+      },
+      "original": {
+        "owner": "leanprover-community",
+        "ref": "v4.36.0",
+        "repo": "repl",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "flake-parts": "flake-parts",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "repl": "repl"
       }
     }
   },
