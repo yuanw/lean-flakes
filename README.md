@@ -59,7 +59,7 @@ has to exist next to it, or Lake asks Reservoir for them and dies in the
 sandbox:
 
 ```lean
-require "leanprover-community" / "mathlib" @ git "v4.35.0"
+require "leanprover-community" / "mathlib" @ git "v4.36.0"
 ```
 
 Copy both from `example/` and edit. The revisions in the manifest do not
